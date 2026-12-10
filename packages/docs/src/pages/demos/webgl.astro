@@ -87,6 +87,15 @@ new Slider('#my-slider', {
   plugins: [arrows(), webgl({ effect: 'custom', assets, frag: FRAG_WAVE })],
 })`
 
+const JS_INTERRUPT = JS_DISPLAY_BASE + `
+
+// duration stays in ms. mugitu tweens the progress uniform, and a new
+// transition overwrites the running one instead of queueing behind it
+new Slider('#my-slider', {
+  items: 1, loop: true, speed: 0,
+  plugins: [arrows(), webgl({ effect: 'displacement', assets, duration: 2400 })],
+})`
+
 const CSS_CAPTION = `.wgl-slide { height: 420px; background: #111; }
 .wgl-hero { position: relative; }
 .wgl-caption {
@@ -116,7 +125,7 @@ const HTML_CAPTION = `<div class="wgl-hero">
   </div>
 </div>`
 
-const JS_CAPTION = `import gsap from 'gsap'
+const JS_CAPTION = `import { sequence } from 'mugitu'
 import { Slider } from '@andresclua/sliderkit'
 import { arrows } from '@andresclua/sliderkit-plugins'
 import { webgl, preloadWebGL } from '@andresclua/sliderkit-webgl'
@@ -142,14 +151,17 @@ const slider = new Slider('#my-slider', {
   plugins: [arrows(), webgl({ effect: 'displacement', assets })],
 })
 
+const move = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
+let seq
+
 slider.on('indexChanged', ({ displayIndex }) => {
   const s = SLIDES[(displayIndex - 1) % SLIDES.length]
-  gsap.timeline()
-    .to([label, title], { y: -10, opacity: 0, duration: 0.18, stagger: 0.04 })
+  seq?.kill() // a fast click takes over from wherever the text is
+  seq = sequence()
+    .tweenTo([label, title], { y: -10 * move, opacity: 0, duration: 0.18, lag: 0.04, easing: 'out3' })
     .call(() => { label.textContent = s.label; title.textContent = s.title })
-    .fromTo([label, title],
-      { y: 14, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.32, stagger: 0.07, ease: 'power2.out' })
+    .set([label, title], { y: 14 * move })
+    .tweenTo([label, title], { y: 0, opacity: 1, duration: 0.32, lag: 0.07, easing: 'out3' })
 })`
 
 const CSS_HTML = `.wgl-slide {
@@ -201,7 +213,7 @@ const HTML_HTML = `<div class="wgl-hero">
   </div>
 </div>`
 
-const JS_HTML = `import gsap from 'gsap'
+const JS_HTML = `import { sequence } from 'mugitu'
 import { Slider } from '@andresclua/sliderkit'
 import { arrows } from '@andresclua/sliderkit-plugins'
 import { webgl, preloadWebGL } from '@andresclua/sliderkit-webgl'
@@ -223,7 +235,9 @@ const slider = new Slider('#my-slider', {
   plugins: [arrows(), webgl({ effect: 'radial', assets })],
 })
 
+const move = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
 let prev = 1
+let seq
 slider.on('indexChanged', ({ displayIndex }) => {
   const el    = slideEls[(displayIndex - 1) % slideEls.length]
   const total = slideEls.length
@@ -231,15 +245,19 @@ slider.on('indexChanged', ({ displayIndex }) => {
   const dir   = Math.abs(diff) > total / 2 ? -Math.sign(diff) : Math.sign(diff)
   prev = displayIndex
 
-  gsap.timeline()
-    .to(label, { x: -20 * dir, opacity: 0, duration: 0.15 })
-    .to(title, { y: -16 * dir, opacity: 0, duration: 0.2 }, '<0.04')
+  const d = dir * move
+  seq?.kill()
+  seq = sequence()
+    .tweenTo(label, { x: -20 * d, opacity: 0, duration: 0.15, easing: 'out3' })
+    .tweenTo(title, { y: -16 * d, opacity: 0, duration: 0.2, easing: 'out3' }, '<0.04')
     .call(() => {
       label.textContent = el.querySelector('.wgl-slide__label').textContent
       title.textContent = el.querySelector('.wgl-slide__title').textContent
     })
-    .fromTo(label, { x: 20 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: 'power2.out' })
-    .fromTo(title, { y: 18 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: 'expo.out' }, '<0.06')
+    .set(label, { x: 20 * d })
+    .set(title, { y: 18 * d })
+    .tweenTo(label, { x: 0, opacity: 1, duration: 0.28, easing: 'out3' })
+    .tweenTo(title, { y: 0, opacity: 1, duration: 0.38, easing: 'outExpo' }, '<0.06')
 })`
 ---
 <DemoLayout title="WebGL Effects">
@@ -309,8 +327,24 @@ slider.on('indexChanged', ({ displayIndex }) => {
   </DemoViewer>
 
   <DemoViewer
-    title="Text Overlay + GSAP"
-    description="HTML lives above the WebGL canvas (z-index). On each slide change, GSAP animates the caption out, swaps the text, then animates it back in."
+    title="Interruptible transitions"
+    description="A slow 2.4 s displacement. Click the arrows again mid-transition: the new tween takes over at once instead of waiting for the old one to finish."
+    html={SLIDES_HTML}
+    css={CSS_DISPLAY}
+    js={JS_INTERRUPT}
+  >
+    <div id="demo-wgl-interrupt">
+      <div class="wgl-slide" data-slide-index="0"></div>
+      <div class="wgl-slide" data-slide-index="1"></div>
+      <div class="wgl-slide" data-slide-index="2"></div>
+      <div class="wgl-slide" data-slide-index="3"></div>
+      <div class="wgl-slide" data-slide-index="4"></div>
+    </div>
+  </DemoViewer>
+
+  <DemoViewer
+    title="Text Overlay + mugitu"
+    description="HTML lives above the WebGL canvas (z-index). On each slide change, a mugitu sequence animates the caption out, swaps the text, then animates it back in."
     html={HTML_CAPTION}
     css={CSS_CAPTION}
     js={JS_CAPTION}
@@ -332,7 +366,7 @@ slider.on('indexChanged', ({ displayIndex }) => {
 
   <DemoViewer
     title="HTML-driven slides (accessible)"
-    description="Images and text live in the HTML: data-image feeds the WebGL preloader, img provides the a11y fallback, and the text spans are sr-only so screen readers read them while GSAP drives the visual overlay."
+    description="Images and text live in the HTML: data-image feeds the WebGL preloader, img provides the a11y fallback, and the text spans are sr-only so screen readers read them while mugitu drives the visual overlay."
     html={HTML_HTML}
     css={CSS_HTML}
     js={JS_HTML}
@@ -375,6 +409,7 @@ slider.on('indexChanged', ({ displayIndex }) => {
 </DemoLayout>
 
 <script>
+import { sequence } from 'mugitu'
 import { Slider } from '@andresclua/sliderkit'
 import { arrows } from '@andresclua/sliderkit-plugins'
 import { webgl, preloadWebGL } from '@andresclua/sliderkit-webgl'
@@ -395,6 +430,7 @@ const makeSlider = (id: string, effect: Parameters<typeof webgl>[0]['effect'], o
 makeSlider('demo-wgl-disp',   'displacement')
 makeSlider('demo-wgl-rgb',    'rgb-shift',    { intensity: 0.022 })
 makeSlider('demo-wgl-radial', 'radial')
+makeSlider('demo-wgl-interrupt', 'displacement', { duration: 2400 })
 
 const FRAG_WAVE = `precision mediump float;
 varying vec2 vUv;
@@ -418,8 +454,8 @@ new Slider('#demo-wgl-wave', {
   plugins: [arrows(), webgl({ effect: 'custom', assets, frag: FRAG_WAVE })],
 })
 
-// ── Text Overlay + GSAP ──────────────────────────────────────────────────
-import gsap from 'gsap'
+// ── Text Overlay + mugitu ────────────────────────────────────────────────
+const move = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
 
 const SLIDES = [
   { label: '01 / 05', title: 'Iceland Church' },
@@ -438,14 +474,16 @@ const captionSlider = new Slider('#demo-wgl-caption', {
   plugins: [arrows(), webgl({ effect: 'displacement', assets })],
 })
 
+let captionSeq: ReturnType<typeof sequence> | undefined
 captionSlider.on('indexChanged', ({ displayIndex }: { displayIndex: number }) => {
   const s = SLIDES[(displayIndex - 1) % SLIDES.length]
-  gsap.timeline()
-    .to([captionLabel, captionTitle], { y: -10, opacity: 0, duration: 0.18, stagger: 0.04 })
+  const els = [captionLabel, captionTitle]
+  captionSeq?.kill()
+  captionSeq = sequence()
+    .tweenTo(els, { y: -10 * move, opacity: 0, duration: 0.18, lag: 0.04, easing: 'out3' })
     .call(() => { captionLabel.textContent = s.label; captionTitle.textContent = s.title })
-    .fromTo([captionLabel, captionTitle],
-      { y: 14, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.32, stagger: 0.07, ease: 'power2.out' })
+    .set(els, { y: 14 * move })
+    .tweenTo(els, { y: 0, opacity: 1, duration: 0.32, lag: 0.07, easing: 'out3' })
 })
 
 // ── HTML-driven accessible slides ────────────────────────────────────────
@@ -466,6 +504,7 @@ const htmlSlider = new Slider('#demo-wgl-html', {
 })
 
 let htmlPrev = 1
+let htmlSeq: ReturnType<typeof sequence> | undefined
 htmlSlider.on('indexChanged', ({ displayIndex }: { displayIndex: number }) => {
   const el        = htmlSlideEls[(displayIndex - 1) % htmlSlideEls.length]
   const nextLabel = el.querySelector('.wgl-slide__label')!.textContent!
@@ -475,11 +514,15 @@ htmlSlider.on('indexChanged', ({ displayIndex }: { displayIndex: number }) => {
   const dir       = Math.abs(diff) > total / 2 ? -Math.sign(diff) : Math.sign(diff)
   htmlPrev = displayIndex
 
-  gsap.timeline()
-    .to(htmlLabel, { x: -20 * dir, opacity: 0, duration: 0.15 })
-    .to(htmlTitle, { y: -16 * dir, opacity: 0, duration: 0.2 }, '<0.04')
+  const d = dir * move
+  htmlSeq?.kill()
+  htmlSeq = sequence()
+    .tweenTo(htmlLabel, { x: -20 * d, opacity: 0, duration: 0.15, easing: 'out3' })
+    .tweenTo(htmlTitle, { y: -16 * d, opacity: 0, duration: 0.2, easing: 'out3' }, '<0.04')
     .call(() => { htmlLabel.textContent = nextLabel; htmlTitle.textContent = nextTitle })
-    .fromTo(htmlLabel, { x: 20 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.28, ease: 'power2.out' })
-    .fromTo(htmlTitle, { y: 18 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.38, ease: 'expo.out' }, '<0.06')
+    .set(htmlLabel, { x: 20 * d })
+    .set(htmlTitle, { y: 18 * d })
+    .tweenTo(htmlLabel, { x: 0, opacity: 1, duration: 0.28, easing: 'out3' })
+    .tweenTo(htmlTitle, { y: 0, opacity: 1, duration: 0.38, easing: 'outExpo' }, '<0.06')
 })
 </script>

@@ -1,6 +1,6 @@
 {
   "name": "@andresclua/sliderkit-webgl",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "SliderKit WebGL plugin — GPU-powered transitions (displacement, rgb-shift, radial, custom GLSL)",
   "type": "module",
   "main": "./dist/index.umd.js",
@@ -28,18 +28,14 @@
   },
   "peerDependencies": {
     "@andresclua/sliderkit": "^2.0.0",
-    "gsap": ">=3.0.0"
-  },
-  "peerDependenciesMeta": {
-    "gsap": {
-      "optional": true
-    }
+    "mugitu": ">=0.0.3"
   },
   "devDependencies": {
-    "vite": "^5.2.12",
-    "vite-plugin-dts": "^3.9.1",
+    "@andresclua/sliderkit": "workspace:*",
+    "mugitu": "^0.0.3",
     "typescript": "^5.4.5",
-    "@andresclua/sliderkit": "workspace:*"
+    "vite": "^5.2.12",
+    "vite-plugin-dts": "^3.9.1"
   },
   "keywords": [
     "slider",

@@ -14,7 +14,7 @@ SliderKit is a slider engine: a small core that does the sliding (a faithful Typ
 | `@andresclua/sliderkit-effects` | `fadeEffect`, `flipEffect`, `clipPathEffect` |
 | `@andresclua/sliderkit-webgl` | `webgl` + `preloadWebGL` (GPU transitions) |
 
-Install only what the task needs. `plugins`, `effects` and `webgl` all have the core as a peer dependency.
+Install only what the task needs. `plugins`, `effects` and `webgl` all have the core as a peer dependency. `webgl` (3.x) also needs `mugitu` installed.
 
 ## Minimal setup
 

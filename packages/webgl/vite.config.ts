@@ -11,10 +11,11 @@ export default defineConfig({
       fileName: (format) => (format === 'es' ? 'index.mjs' : 'index.umd.js'),
     },
     rollupOptions: {
-      external: ['@andresclua/sliderkit'],
+      external: ['@andresclua/sliderkit', 'mugitu'],
       output: {
         globals: {
           '@andresclua/sliderkit': 'SliderKitCore',
+          mugitu: 'mugitu',
         },
       },
     },

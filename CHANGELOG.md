@@ -8,7 +8,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- Docs: WebGL demo captions use mugitu `sequence` instead of GSAP, plus a new "Interruptible transitions" demo
 - Docs: `/docs/options` Responsive section now has one table of every option showing whether it works inside `responsive` (yes, load only, or no). Skill updated to match
+
+## [3.0.0] - 2026-12-10
+
+`@andresclua/sliderkit-webgl` 3.0.0.
+
+### Changed
+- **Breaking:** `mugitu` (>=0.0.3) is now a required peer dependency. Install it next to the plugin: `npm install @andresclua/sliderkit-webgl mugitu`
+- The transition progress is animated by a mugitu tween on a plain object instead of a hand-written `requestAnimationFrame` loop. The `webgl()` API is unchanged: `duration` is still in milliseconds and `easing` is still a `(t) => number` function
+- A slide change during a running transition overwrites it (mugitu `overwrite`) instead of running alongside it
+
+### Removed
+- The unused optional `gsap` peer dependency. The plugin never imported GSAP
 
 ## [2.4.1] - 2026-11-26
 
