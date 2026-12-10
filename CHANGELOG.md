@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.2] - 2026-12-10
+
+`@andresclua/sliderkit` 2.4.2. No code changes: ships the updated skill (examples animate with the Web Animations API, options table for `responsive`).
+
 ### Changed
 - Docs, README and skill: no animation library anywhere. GSAP is gone, and every demo and example animates with the browser's Web Animations API (`el.animate`) or CSS transitions. Docs have no `gsap` or `mugitu` dependency
 - Docs: README and Getting Started state that every package has zero runtime dependencies
