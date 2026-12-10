@@ -6,8 +6,8 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
   <p class="lead">GPU-powered slide transitions via raw WebGL. Ships three built-in effects (displacement, RGB-shift, radial) and a <code>custom</code> mode where you supply your own GLSL fragment shader.</p>
 
   <h2>Installation</h2>
-  <pre><code>npm install @andresclua/sliderkit-webgl mugitu</code></pre>
-  <p><a href="https://mugitu.js.org">mugitu</a> is a peer dependency: it drives the transition progress. A new slide change interrupts the running transition instead of waiting for it.</p>
+  <pre><code>npm install @andresclua/sliderkit-webgl</code></pre>
+  <p>No dependencies besides the core: the transition runs on its own <code>requestAnimationFrame</code> loop. A slide change during a running transition cuts it and starts the new one at once.</p>
 
   <h2>Import</h2>
   <pre><code>import {"{"} webgl, preloadWebGL {"}"} from '@andresclua/sliderkit-webgl'</code></pre>

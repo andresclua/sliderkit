@@ -89,8 +89,8 @@ new Slider('#my-slider', {
 
 const JS_INTERRUPT = JS_DISPLAY_BASE + `
 
-// duration stays in ms. mugitu tweens the progress uniform, and a new
-// transition overwrites the running one instead of queueing behind it
+// A slide change during a running transition cuts it and starts the new one
+// at once: the plugin keeps a single requestAnimationFrame loop
 new Slider('#my-slider', {
   items: 1, loop: true, speed: 0,
   plugins: [arrows(), webgl({ effect: 'displacement', assets, duration: 2400 })],
@@ -125,8 +125,7 @@ const HTML_CAPTION = `<div class="wgl-hero">
   </div>
 </div>`
 
-const JS_CAPTION = `import { sequence } from 'mugitu'
-import { Slider } from '@andresclua/sliderkit'
+const JS_CAPTION = `import { Slider } from '@andresclua/sliderkit'
 import { arrows } from '@andresclua/sliderkit-plugins'
 import { webgl, preloadWebGL } from '@andresclua/sliderkit-webgl'
 
@@ -151,17 +150,34 @@ const slider = new Slider('#my-slider', {
   plugins: [arrows(), webgl({ effect: 'displacement', assets })],
 })
 
+// Animate from wherever the element is now. A new call cancels the running
+// one, so a fast click takes over smoothly instead of queueing behind it.
+function animateTo(el, to, opts) {
+  const cs   = getComputedStyle(el)
+  const from = Object.fromEntries(Object.keys(to).map(k => [k, cs[k]]))
+  el.getAnimations().forEach(a => a.cancel())
+  Object.assign(el.style, to)
+  return el.animate([from, to], { fill: 'backwards', ...opts })
+}
+const OUT  = 'cubic-bezier(0.215, 0.61, 0.355, 1)' // ease-out cubic
 const move = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
-let seq
+const tr   = (x, y) => 'translate(' + x * move + 'px, ' + y * move + 'px)'
 
-slider.on('indexChanged', ({ displayIndex }) => {
-  const s = SLIDES[(displayIndex - 1) % SLIDES.length]
-  seq?.kill() // a fast click takes over from wherever the text is
-  seq = sequence()
-    .tweenTo([label, title], { y: -10 * move, opacity: 0, duration: 0.18, lag: 0.04, easing: 'out3' })
-    .call(() => { label.textContent = s.label; title.textContent = s.title })
-    .set([label, title], { y: 14 * move })
-    .tweenTo([label, title], { y: 0, opacity: 1, duration: 0.32, lag: 0.07, easing: 'out3' })
+let swap = 0
+slider.on('indexChanged', async ({ displayIndex }) => {
+  const s  = SLIDES[(displayIndex - 1) % SLIDES.length]
+  const id = ++swap
+  const out = [label, title].map((el, i) =>
+    animateTo(el, { opacity: '0', transform: tr(0, -10) }, { duration: 180, delay: i * 40, easing: OUT }))
+  await Promise.all(out.map(a => a.finished.catch(() => {})))
+  if (id !== swap) return // a newer slide change took over
+
+  label.textContent = s.label
+  title.textContent = s.title
+  for (const [i, el] of [label, title].entries()) {
+    el.style.transform = tr(0, 14)
+    animateTo(el, { opacity: '1', transform: tr(0, 0) }, { duration: 320, delay: i * 70, easing: OUT })
+  }
 })`
 
 const CSS_HTML = `.wgl-slide {
@@ -213,8 +229,7 @@ const HTML_HTML = `<div class="wgl-hero">
   </div>
 </div>`
 
-const JS_HTML = `import { sequence } from 'mugitu'
-import { Slider } from '@andresclua/sliderkit'
+const JS_HTML = `import { Slider } from '@andresclua/sliderkit'
 import { arrows } from '@andresclua/sliderkit-plugins'
 import { webgl, preloadWebGL } from '@andresclua/sliderkit-webgl'
 
@@ -235,29 +250,43 @@ const slider = new Slider('#my-slider', {
   plugins: [arrows(), webgl({ effect: 'radial', assets })],
 })
 
+// Animate from wherever the element is now. A new call cancels the running
+// one, so a fast click takes over smoothly instead of queueing behind it.
+function animateTo(el, to, opts) {
+  const cs   = getComputedStyle(el)
+  const from = Object.fromEntries(Object.keys(to).map(k => [k, cs[k]]))
+  el.getAnimations().forEach(a => a.cancel())
+  Object.assign(el.style, to)
+  return el.animate([from, to], { fill: 'backwards', ...opts })
+}
+const OUT  = 'cubic-bezier(0.215, 0.61, 0.355, 1)' // ease-out cubic
 const move = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
+const tr   = (x, y) => 'translate(' + x * move + 'px, ' + y * move + 'px)'
+const OUT_EXPO = 'cubic-bezier(0.19, 1, 0.22, 1)'
+
 let prev = 1
-let seq
-slider.on('indexChanged', ({ displayIndex }) => {
+let swap = 0
+slider.on('indexChanged', async ({ displayIndex }) => {
   const el    = slideEls[(displayIndex - 1) % slideEls.length]
   const total = slideEls.length
   const diff  = displayIndex - prev
   const dir   = Math.abs(diff) > total / 2 ? -Math.sign(diff) : Math.sign(diff)
   prev = displayIndex
 
-  const d = dir * move
-  seq?.kill()
-  seq = sequence()
-    .tweenTo(label, { x: -20 * d, opacity: 0, duration: 0.15, easing: 'out3' })
-    .tweenTo(title, { y: -16 * d, opacity: 0, duration: 0.2, easing: 'out3' }, '<0.04')
-    .call(() => {
-      label.textContent = el.querySelector('.wgl-slide__label').textContent
-      title.textContent = el.querySelector('.wgl-slide__title').textContent
-    })
-    .set(label, { x: 20 * d })
-    .set(title, { y: 18 * d })
-    .tweenTo(label, { x: 0, opacity: 1, duration: 0.28, easing: 'out3' })
-    .tweenTo(title, { y: 0, opacity: 1, duration: 0.38, easing: 'outExpo' }, '<0.06')
+  const id = ++swap
+  const out = [
+    animateTo(label, { opacity: '0', transform: tr(-20 * dir, 0) }, { duration: 150, easing: OUT }),
+    animateTo(title, { opacity: '0', transform: tr(0, -16 * dir) }, { duration: 200, delay: 40, easing: OUT }),
+  ]
+  await Promise.all(out.map(a => a.finished.catch(() => {})))
+  if (id !== swap) return // a newer slide change took over
+
+  label.textContent = el.querySelector('.wgl-slide__label').textContent
+  title.textContent = el.querySelector('.wgl-slide__title').textContent
+  label.style.transform = tr(20 * dir, 0)
+  title.style.transform = tr(0, 18 * dir)
+  animateTo(label, { opacity: '1', transform: tr(0, 0) }, { duration: 280, easing: OUT })
+  animateTo(title, { opacity: '1', transform: tr(0, 0) }, { duration: 380, delay: 60, easing: OUT_EXPO })
 })`
 ---
 <DemoLayout title="WebGL Effects">
@@ -343,8 +372,8 @@ slider.on('indexChanged', ({ displayIndex }) => {
   </DemoViewer>
 
   <DemoViewer
-    title="Text Overlay + mugitu"
-    description="HTML lives above the WebGL canvas (z-index). On each slide change, a mugitu sequence animates the caption out, swaps the text, then animates it back in."
+    title="Text Overlay + Web Animations"
+    description="HTML lives above the WebGL canvas (z-index). On each slide change, the Web Animations API animates the caption out, swaps the text, then animates it back in."
     html={HTML_CAPTION}
     css={CSS_CAPTION}
     js={JS_CAPTION}
@@ -366,7 +395,7 @@ slider.on('indexChanged', ({ displayIndex }) => {
 
   <DemoViewer
     title="HTML-driven slides (accessible)"
-    description="Images and text live in the HTML: data-image feeds the WebGL preloader, img provides the a11y fallback, and the text spans are sr-only so screen readers read them while mugitu drives the visual overlay."
+    description="Images and text live in the HTML: data-image feeds the WebGL preloader, img provides the a11y fallback, and the text spans are sr-only so screen readers read them while the Web Animations API drives the visual overlay."
     html={HTML_HTML}
     css={CSS_HTML}
     js={JS_HTML}
@@ -409,7 +438,6 @@ slider.on('indexChanged', ({ displayIndex }) => {
 </DemoLayout>
 
 <script>
-import { sequence } from 'mugitu'
 import { Slider } from '@andresclua/sliderkit'
 import { arrows } from '@andresclua/sliderkit-plugins'
 import { webgl, preloadWebGL } from '@andresclua/sliderkit-webgl'
@@ -454,8 +482,20 @@ new Slider('#demo-wgl-wave', {
   plugins: [arrows(), webgl({ effect: 'custom', assets, frag: FRAG_WAVE })],
 })
 
-// ── Text Overlay + mugitu ────────────────────────────────────────────────
-const move = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
+// ── Text Overlay + Web Animations ────────────────────────────────────────
+// Animate from wherever the element is now; a new call cancels the running one
+function animateTo(el: HTMLElement, to: Record<string, string>, opts: KeyframeAnimationOptions) {
+  const cs   = getComputedStyle(el)
+  const from = Object.fromEntries(Object.keys(to).map(k => [k, (cs as any)[k]]))
+  el.getAnimations().forEach(a => a.cancel())
+  Object.assign(el.style, to)
+  return el.animate([from, to], { fill: 'backwards', ...opts })
+}
+const OUT      = 'cubic-bezier(0.215, 0.61, 0.355, 1)'
+const OUT_EXPO = 'cubic-bezier(0.19, 1, 0.22, 1)'
+const move     = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
+const tr       = (x: number, y: number) => `translate(${x * move}px, ${y * move}px)`
+const settled  = (anims: Animation[]) => Promise.all(anims.map(a => a.finished.catch(() => {})))
 
 const SLIDES = [
   { label: '01 / 05', title: 'Iceland Church' },
@@ -474,16 +514,21 @@ const captionSlider = new Slider('#demo-wgl-caption', {
   plugins: [arrows(), webgl({ effect: 'displacement', assets })],
 })
 
-let captionSeq: ReturnType<typeof sequence> | undefined
-captionSlider.on('indexChanged', ({ displayIndex }: { displayIndex: number }) => {
-  const s = SLIDES[(displayIndex - 1) % SLIDES.length]
+let captionSwap = 0
+captionSlider.on('indexChanged', async ({ displayIndex }: { displayIndex: number }) => {
+  const s   = SLIDES[(displayIndex - 1) % SLIDES.length]
   const els = [captionLabel, captionTitle]
-  captionSeq?.kill()
-  captionSeq = sequence()
-    .tweenTo(els, { y: -10 * move, opacity: 0, duration: 0.18, lag: 0.04, easing: 'out3' })
-    .call(() => { captionLabel.textContent = s.label; captionTitle.textContent = s.title })
-    .set(els, { y: 14 * move })
-    .tweenTo(els, { y: 0, opacity: 1, duration: 0.32, lag: 0.07, easing: 'out3' })
+  const id  = ++captionSwap
+  await settled(els.map((el, i) =>
+    animateTo(el, { opacity: '0', transform: tr(0, -10) }, { duration: 180, delay: i * 40, easing: OUT })))
+  if (id !== captionSwap) return
+
+  captionLabel.textContent = s.label
+  captionTitle.textContent = s.title
+  els.forEach((el, i) => {
+    el.style.transform = tr(0, 14)
+    animateTo(el, { opacity: '1', transform: tr(0, 0) }, { duration: 320, delay: i * 70, easing: OUT })
+  })
 })
 
 // ── HTML-driven accessible slides ────────────────────────────────────────
@@ -504,8 +549,8 @@ const htmlSlider = new Slider('#demo-wgl-html', {
 })
 
 let htmlPrev = 1
-let htmlSeq: ReturnType<typeof sequence> | undefined
-htmlSlider.on('indexChanged', ({ displayIndex }: { displayIndex: number }) => {
+let htmlSwap = 0
+htmlSlider.on('indexChanged', async ({ displayIndex }: { displayIndex: number }) => {
   const el        = htmlSlideEls[(displayIndex - 1) % htmlSlideEls.length]
   const nextLabel = el.querySelector('.wgl-slide__label')!.textContent!
   const nextTitle = el.querySelector('.wgl-slide__title')!.textContent!
@@ -514,15 +559,18 @@ htmlSlider.on('indexChanged', ({ displayIndex }: { displayIndex: number }) => {
   const dir       = Math.abs(diff) > total / 2 ? -Math.sign(diff) : Math.sign(diff)
   htmlPrev = displayIndex
 
-  const d = dir * move
-  htmlSeq?.kill()
-  htmlSeq = sequence()
-    .tweenTo(htmlLabel, { x: -20 * d, opacity: 0, duration: 0.15, easing: 'out3' })
-    .tweenTo(htmlTitle, { y: -16 * d, opacity: 0, duration: 0.2, easing: 'out3' }, '<0.04')
-    .call(() => { htmlLabel.textContent = nextLabel; htmlTitle.textContent = nextTitle })
-    .set(htmlLabel, { x: 20 * d })
-    .set(htmlTitle, { y: 18 * d })
-    .tweenTo(htmlLabel, { x: 0, opacity: 1, duration: 0.28, easing: 'out3' })
-    .tweenTo(htmlTitle, { y: 0, opacity: 1, duration: 0.38, easing: 'outExpo' }, '<0.06')
+  const id = ++htmlSwap
+  await settled([
+    animateTo(htmlLabel, { opacity: '0', transform: tr(-20 * dir, 0) }, { duration: 150, easing: OUT }),
+    animateTo(htmlTitle, { opacity: '0', transform: tr(0, -16 * dir) }, { duration: 200, delay: 40, easing: OUT }),
+  ])
+  if (id !== htmlSwap) return
+
+  htmlLabel.textContent = nextLabel
+  htmlTitle.textContent = nextTitle
+  htmlLabel.style.transform = tr(20 * dir, 0)
+  htmlTitle.style.transform = tr(0, 18 * dir)
+  animateTo(htmlLabel, { opacity: '1', transform: tr(0, 0) }, { duration: 280, easing: OUT })
+  animateTo(htmlTitle, { opacity: '1', transform: tr(0, 0) }, { duration: 380, delay: 60, easing: OUT_EXPO })
 })
 </script>

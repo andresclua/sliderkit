@@ -1,7 +1,6 @@
-import { engine } from 'mugitu'
 import { webgl } from '../src/webgl'
 
-// ponytail: fake GL that records u_progress; enough to drive the plugin without a GPU
+// ponytail: fake GL that records u_progress, and a hand-driven rAF clock; enough to run the plugin without a GPU
 const progress: number[] = []
 const gl = new Proxy({} as any, {
   get: (_, k) =>
@@ -13,28 +12,37 @@ const gl = new Proxy({} as any, {
 HTMLCanvasElement.prototype.getContext = (() => gl) as any
 globalThis.ResizeObserver = class { observe() {} disconnect() {} } as any
 
-test('a new transition overwrites the running one instead of finishing it', () => {
-  engine.manual = true
+let now = 0
+let queue = new Map<number, FrameRequestCallback>()
+let nextId = 1
+globalThis.requestAnimationFrame = cb => { queue.set(nextId, cb); return nextId++ }
+globalThis.cancelAnimationFrame = id => { queue.delete(id) }
+performance.now = () => now
+const frame = (ms: number) => { now += ms; const q = queue; queue = new Map(); q.forEach(cb => cb(now)) }
+
+test('a new transition interrupts the running one instead of finishing it', () => {
   let onIndex: (i: { displayIndex: number }) => void = () => {}
   const slider = { outerWrapper: document.createElement('div'), on: (_: string, fn: any) => { onIndex = fn }, off() {} }
   const img = {} as HTMLImageElement
   const plugin = webgl({ effect: 'radial', assets: { images: [img, img, img] }, duration: 1000, easing: t => t })
   plugin.install(slider as any)
+  frame(16) // initial draw
 
   onIndex({ displayIndex: 2 })
-  engine.tick(0.5)
+  frame(0)
+  for (let i = 0; i < 5; i++) frame(100)
   const mid = progress.at(-1)!
-  expect(mid).toBeGreaterThan(0.3)
-  expect(mid).toBeLessThan(0.7)
+  expect(mid).toBeCloseTo(0.5)
 
   onIndex({ displayIndex: 3 }) // interrupt halfway
   const from = progress.length
-  for (let i = 0; i < 12; i++) engine.tick(0.1)
+  frame(0)
+  for (let i = 0; i < 12; i++) { expect(queue.size).toBeLessThanOrEqual(1); frame(100) } // one loop, one draw per frame
   const after = progress.slice(from)
 
-  expect(after[0]).toBeLessThan(mid)                 // restarted from 0, not continuing
-  expect(after).toEqual([...after].sort((a, b) => a - b)) // only one tween writes: no old values mixed in
-  expect(after.length).toBeLessThanOrEqual(12)        // one draw per frame, the old tween is gone
+  expect(after[0]).toBe(0)                                // restarted, not continuing from 0.5
+  expect(after).toEqual([...after].sort((a, b) => a - b)) // one loop only: no old values mixed in
   expect(after.at(-1)).toBe(1)
+  expect(queue.size).toBe(0)                              // loop stopped at the end
   plugin.destroy()
 })

@@ -10,6 +10,8 @@
 
 A modern, accessible, TypeScript-first slider library with WebGL effects, CSS transitions, and a rich plugin system.
 
+**Zero runtime dependencies** in every package: plain JavaScript on browser APIs. The demos animate slide content with the Web Animations API and CSS, no animation library needed.
+
 **[Documentation & Demos →](https://sliderkit.andresclua.com)**
 
 <p align="center">
@@ -175,7 +177,7 @@ new Slider('#my-slider', {
 | `marquee()` | `speed` (60 px/s), `direction: 'left' \| 'right'`, `pauseOnHover` (`true`), `hoverSpeed`, `pauseOnFocus` (`true`), `draggable` (`false`), `scrollBoost` | Endless strip that never stops, like the old `<marquee>`. Works with `autoWidth: true` for slides of different widths. Use with `touch: false, mouseDrag: false`. |
 | `keyboard()` | `focusable` (default `true`) | ←/→ (↑/↓ if vertical) when the slider has focus. |
 | `a11y()` | `containerLabel`, `slideLabel` | Carousel roles/labels, and `tabindex="-1"` on focusable elements inside inactive slides. |
-| `hooks()` | see below | Convenience callbacks, handy for mugitu. |
+| `hooks()` | see below | Convenience callbacks for your own animations. |
 
 ```typescript
 hooks({
@@ -319,19 +321,21 @@ Options: `effect` (`'displacement' | 'rgb-shift' | 'radial' | 'custom'`), `asset
 
 ---
 
-## Animating with mugitu
+## Animating slide content
 
-SliderKit events wire directly into [mugitu](https://mugitu.js.org), no adapter needed:
+SliderKit events work with plain JavaScript. The browser's Web Animations API (`el.animate`) is enough, no animation library needed:
 
 ```typescript
 import { Slider } from '@andresclua/sliderkit'
-import { tweenFrom } from 'mugitu'
 
 const slider = new Slider('#my-slider', { loop: true })
 
 slider.on('indexChanged', ({ displayIndex }) => {
   const slide = slider.getInfo().slideItems[displayIndex - 1]
-  tweenFrom(slide, { x: 40, opacity: 0, duration: 0.4, easing: 'out3' })
+  slide.animate(
+    [{ transform: 'translateX(40px)', opacity: 0 }, { transform: 'none', opacity: 1 }],
+    { duration: 400, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' },
+  )
 })
 ```
 

@@ -12,7 +12,8 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
   <ul>
     <li><strong>Movement is a CSS transform.</strong> The core slides the track with <code>transform</code> and a CSS transition, so the browser animates it on the compositor — no layout, no per-frame JavaScript while it moves.</li>
     <li><strong>No work while idle.</strong> The core runs no timer or <code>requestAnimationFrame</code> loop in the background. The <a href="/docs/plugins/smooth">smooth</a> plugin only runs its loop while something is moving and stops once it settles.</li>
-    <li><strong>You ship what you use.</strong> Zero runtime dependencies, and every plugin is a named export, so anything you don't import is tree-shaken out. The WebGL renderer is a separate package, loaded only when you need it.</li>
+    <li><strong>No dependencies.</strong> Every package (core, plugins, effects, webgl) is plain JavaScript on browser APIs, with zero runtime dependencies. The demos animate slide content with the Web Animations API and CSS transitions, so you don't need an animation library either; if you already use one, it plugs into the same <a href="/docs/plugins/hooks">hooks</a>.</li>
+    <li><strong>You ship what you use.</strong> Every plugin is a named export, so anything you don't import is tree-shaken out. The WebGL renderer is a separate package, loaded only when you need it.</li>
   </ul>
 
   <h3>Core does the sliding, plugins do the rest</h3>

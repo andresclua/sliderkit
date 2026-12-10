@@ -1,6 +1,6 @@
 # SliderKit recipes
 
-Contents: responsive cards · thumbnails gallery · fade hero with autoplay · mugitu text on slide change · smooth drag with skew · custom visuals with onUpdate · WebGL image slider · React · Tiny Slider migration
+Contents: responsive cards · thumbnails gallery · fade hero with autoplay · animated text on slide change · smooth drag with skew · custom visuals with onUpdate · WebGL image slider · React · Tiny Slider migration
 
 All snippets assume the structural CSS from SKILL.md is already on the page.
 
@@ -61,21 +61,22 @@ new Slider('#hero', {
 
 Autoplay pauses on hover and focus by default. Keep `a11y()` and `keyboard()` in anything user-facing: they supply labels and arrow-key control.
 
-## Animate text with mugitu when the slide changes
+## Animate text when the slide changes
 
 `beforeChange` fires with the incoming slide, which is the right moment to start an entrance animation. Pair it with `delay` so it begins as the fade does.
 
 ```ts
-import { tweenFrom } from 'mugitu'
 import { hooks } from '@andresclua/sliderkit-plugins'
 
+// Web Animations API: no library. fill 'backwards' keeps the text hidden during the delay
+const enter = (els, delay = 0) => els.forEach((el, i) => el.animate(
+  [{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }],
+  { duration: 500, delay: delay + i * 100, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)', fill: 'backwards' },
+))
+
 hooks({
-  onInit({ slides }) {
-    tweenFrom(slides[0].querySelectorAll('.title, .sub'), { y: 28, autoAlpha: 0, lag: 0.1, easing: 'out3', clearProps: 'all' })
-  },
-  beforeChange({ incoming }) {
-    tweenFrom(incoming.querySelectorAll('.title, .sub'), { y: 28, autoAlpha: 0, lag: 0.1, delay: 0.25, easing: 'out3', clearProps: 'all' })
-  },
+  onInit({ slides })         { enter(slides[0].querySelectorAll('.title, .sub')) },
+  beforeChange({ incoming }) { enter(incoming.querySelectorAll('.title, .sub'), 250) },
 })
 ```
 

@@ -3,7 +3,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 ---
 <DocsLayout title="Hooks Plugin">
   <h1>Hooks</h1>
-  <p class="lead">Lifecycle callbacks that fire at key moments in the slider — slide changes, drag events, resize, and destroy. Use them to drive <a href="https://mugitu.js.org">mugitu</a> animations or any custom side effects without touching slider internals.</p>
+  <p class="lead">Lifecycle callbacks that fire at key moments in the slider — slide changes, drag events, resize, and destroy. Use them to drive animations (Web Animations API, CSS, or any library you like) or any custom side effects without touching slider internals.</p>
 
   <h2>Import</h2>
   <pre><code>import {"{"} hooks {"}"} from '@andresclua/sliderkit-plugins'</code></pre>
@@ -46,39 +46,38 @@ new Slider('#my-slider', {"{"}
   ],
 {"}"})</code></pre>
 
-  <h2>Fade transition with mugitu</h2>
-  <p>Use <code>beforeChange</code> and <code>afterChange</code> to cross-fade slides with mugitu while the slider still handles layout and touch:</p>
-  <pre><code>import {"{"} set, tweenTo {"}"} from 'mugitu'
-import {"{"} Slider {"}"} from '@andresclua/sliderkit'
+  <h2>Fade transition</h2>
+  <p>Use <code>beforeChange</code> to cross-fade slides with the browser's Web Animations API (<code>el.animate</code>) while the slider still handles layout and touch. No library needed:</p>
+  <pre><code>import {"{"} Slider {"}"} from '@andresclua/sliderkit'
 import {"{"} hooks {"}"} from '@andresclua/sliderkit-plugins'
+
+const EASE = 'cubic-bezier(0.215, 0.61, 0.355, 1)' // ease-out cubic
 
 new Slider('#my-slider', {"{"}
   items:   1,
   loop:    true,
-  speed:   0,        // let mugitu own the animation
+  speed:   0,        // let el.animate() own the animation
   plugins: [
     hooks({"{"}
       beforeChange({"{"} outgoing, incoming {"}"}) {"{"}
-        set(incoming,     {"{"} autoAlpha: 0 {"}"})
-        tweenTo(outgoing, {"{"} autoAlpha: 0, duration: 0.35, easing: 'out3' {"}"})
-        tweenTo(incoming, {"{"} autoAlpha: 1, duration: 0.35, easing: 'out3', delay: 0.2 {"}"})
+        // set the end state, then animate toward it: nothing is left behind when it ends
+        outgoing.style.opacity = '0'
+        incoming.style.opacity = '1'
+        outgoing.animate({"{"} opacity: [1, 0] {"}"}, {"{"} duration: 350, easing: EASE {"}"})
+        incoming.animate({"{"} opacity: [0, 1] {"}"}, {"{"} duration: 350, easing: EASE, delay: 200, fill: 'backwards' {"}"})
       {"}"},
     {"}"}),
   ],
 {"}"})</code></pre>
 
   <h2>Staggered entrance</h2>
-  <p>Stagger child elements of each incoming slide using <code>afterChange</code>:</p>
+  <p>Stagger child elements of each incoming slide using <code>afterChange</code>. <code>fill: 'backwards'</code> keeps each one hidden until its delay ends:</p>
   <pre><code>hooks({"{"}
   afterChange({"{"} slide {"}"}) {"{"}
-    tweenFrom(slide.querySelectorAll('.card'), {"{"}
-      y:        40,
-      autoAlpha: 0,
-      lag:      0.08,
-      duration: 0.5,
-      easing:   'outBack',
-      clearProps: 'all',
-    {"}"})
+    slide.querySelectorAll('.card').forEach((card, i) => card.animate(
+      [{"{"} opacity: 0, transform: 'translateY(40px)' {"}"}, {"{"} opacity: 1, transform: 'none' {"}"}],
+      {"{"} duration: 500, delay: i * 80, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', fill: 'backwards' {"}"},
+    ))
   {"}"},
 {"}"})</code></pre>
 
@@ -86,9 +85,16 @@ new Slider('#my-slider', {"{"}
   <pre><code>hooks({"{"}
   beforeChange({"{"} outgoing, incoming, direction {"}"}) {"{"}
     const sign = direction === 'forward' ? 1 : -1
-    set(incoming,     {"{"} x: sign * 80, autoAlpha: 0 {"}"})
-    tweenTo(outgoing, {"{"} x: -sign * 40, autoAlpha: 0, duration: 0.3, easing: 'out3' {"}"})
-    tweenTo(incoming, {"{"} x: 0, autoAlpha: 1, duration: 0.45, easing: 'out4', delay: 0.1 {"}"})
+    outgoing.style.opacity = '0'
+    incoming.style.opacity = '1'
+    outgoing.animate(
+      [{"{"} opacity: 1, transform: 'none' {"}"}, {"{"} opacity: 0, transform: 'translateX(' + -sign * 40 + 'px)' {"}"}],
+      {"{"} duration: 300, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' {"}"},
+    )
+    incoming.animate(
+      [{"{"} opacity: 0, transform: 'translateX(' + sign * 80 + 'px)' {"}"}, {"{"} opacity: 1, transform: 'none' {"}"}],
+      {"{"} duration: 450, delay: 100, easing: 'cubic-bezier(0.165, 0.84, 0.44, 1)', fill: 'backwards' {"}"},
+    )
   {"}"},
 {"}"})</code></pre>
 
@@ -96,7 +102,7 @@ new Slider('#my-slider', {"{"}
   <pre><code>hooks({"{"}
   onInit({"{"} slides {"}"}) {"{"}
     // hide all but the first
-    set(slides.slice(1), {"{"} autoAlpha: 0 {"}"})
+    slides.slice(1).forEach(s => {"{"} s.style.opacity = '0' {"}"})
   {"}"},
 {"}"})</code></pre>
 
@@ -104,7 +110,7 @@ new Slider('#my-slider', {"{"}
   <ul>
     <li>All callbacks are optional — pass only the ones you need.</li>
     <li>The hooks plugin adds no DOM nodes and no CSS.</li>
-    <li>When <code>speed: 0</code> is set, <code>afterChange</code> fires immediately after <code>beforeChange</code> — let mugitu control timing with its own <code>duration</code> (in seconds).</li>
+    <li>When <code>speed: 0</code> is set, <code>afterChange</code> fires immediately after <code>beforeChange</code> — let your animation control timing with its own <code>duration</code>.</li>
     <li><code>onDragStart</code> fires for both touch and mouse drag events.</li>
   </ul>
 

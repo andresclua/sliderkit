@@ -230,8 +230,8 @@ export const DEMOS: DemoEntry[] = [
     slug: 'hooks',
     label: 'Hooks',
     title: 'Hooks — lifecycle callbacks',
-    description: 'Drive mugitu animations from slider lifecycle events: onInit, beforeChange, afterChange, onDragStart, onDragEnd, onResize, beforeDestroy.',
-    tags: ['plugin', 'hooks', 'mugitu', 'animation', 'lifecycle'],
+    description: 'Drive your own animations (Web Animations API, CSS) from slider lifecycle events: onInit, beforeChange, afterChange, onDragStart, onDragEnd, onResize, beforeDestroy.',
+    tags: ['plugin', 'hooks', 'web-animations', 'animation', 'lifecycle'],
     group: 'events',
   },
   {

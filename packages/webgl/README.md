@@ -15,9 +15,9 @@ GPU-powered slide transitions for **SliderKit** via raw WebGL. Three built-in ef
 ## Installation
 
 ```bash
-npm install @andresclua/sliderkit @andresclua/sliderkit-webgl mugitu
+npm install @andresclua/sliderkit @andresclua/sliderkit-webgl
 # or
-pnpm add @andresclua/sliderkit @andresclua/sliderkit-webgl mugitu
+pnpm add @andresclua/sliderkit @andresclua/sliderkit-webgl
 ```
 
 ## Usage
@@ -57,7 +57,7 @@ new Slider('#my-slider', {
 | `assets` | `WebGLAssets` | — | Required. Returned by `preloadWebGL()`. |
 | `duration` | `number` | `900` | Transition length in milliseconds. |
 | `intensity` | `number` | `0.08` | Effect strength. |
-| `easing` | `(t: number) => number` | cubic ease-in-out | Maps progress `[0,1]` to eased value. Passed to mugitu as is. |
+| `easing` | `(t: number) => number` | cubic ease-in-out | Maps progress `[0,1]` to eased value. |
 | `frag` | `string` | — | Required when `effect: 'custom'`. Raw GLSL fragment shader source. |
 | `uniforms` | `Record<string, number \| number[] \| (() => unknown)>` | `{}` | Extra uniforms injected into the shader each frame. |
 

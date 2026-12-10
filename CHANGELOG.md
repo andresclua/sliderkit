@@ -8,16 +8,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
-- Docs: WebGL demo captions use mugitu `sequence` instead of GSAP, plus a new "Interruptible transitions" demo
-- Docs, README and skill: GSAP removed everywhere. Every hooks demo and example uses mugitu (`tweenTo`, `tweenFrom`, `set`), and `gsap` is no longer a docs dependency
+- Docs, README and skill: no animation library anywhere. GSAP is gone, and every demo and example animates with the browser's Web Animations API (`el.animate`) or CSS transitions. Docs have no `gsap` or `mugitu` dependency
+- Docs: README and Getting Started state that every package has zero runtime dependencies
+- Docs: new "Interruptible transitions" WebGL demo
+- Docs: `/docs/options` Responsive section now has one table of every option showing whether it works inside `responsive` (yes, load only, or no). Skill updated to match
 
 ### Fixed
 - Docs: the hooks focus demo highlights the visible centre card again. Since loop clones share `--active`, it was picking an off-screen clone
-- Docs: `/docs/options` Responsive section now has one table of every option showing whether it works inside `responsive` (yes, load only, or no). Skill updated to match
+
+## [3.0.1] - 2026-12-10
+
+`@andresclua/sliderkit-webgl` 3.0.1.
+
+### Removed
+- The `mugitu` peer dependency added in 3.0.0. The plugin is back on its own `requestAnimationFrame` loop, with no dependencies besides the core. Same code and API as 2.0.1, so 3.0.1 is a drop-in replacement for both 2.0.1 and 3.0.0
 
 ## [3.0.0] - 2026-12-10
 
-`@andresclua/sliderkit-webgl` 3.0.0.
+`@andresclua/sliderkit-webgl` 3.0.0. Deprecated: use 3.0.1.
 
 ### Changed
 - **Breaking:** `mugitu` (>=0.0.3) is now a required peer dependency. Install it next to the plugin: `npm install @andresclua/sliderkit-webgl mugitu`

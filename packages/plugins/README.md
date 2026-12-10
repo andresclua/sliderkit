@@ -137,7 +137,7 @@ a11y({
 ```
 
 ### `hooks()`
-Lifecycle callbacks for custom animations (mugitu and friends).
+Lifecycle callbacks for custom animations (Web Animations API, CSS or any library).
 
 ```typescript
 hooks({
