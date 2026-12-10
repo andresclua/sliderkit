@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Docs: WebGL demo captions use mugitu `sequence` instead of GSAP, plus a new "Interruptible transitions" demo
+- Docs, README and skill: GSAP removed everywhere. Every hooks demo and example uses mugitu (`tweenTo`, `tweenFrom`, `set`), and `gsap` is no longer a docs dependency
+
+### Fixed
+- Docs: the hooks focus demo highlights the visible centre card again. Since loop clones share `--active`, it was picking an off-screen clone
 - Docs: `/docs/options` Responsive section now has one table of every option showing whether it works inside `responsive` (yes, load only, or no). Skill updated to match
 
 ## [3.0.0] - 2026-12-10

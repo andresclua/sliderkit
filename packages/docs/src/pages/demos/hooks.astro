@@ -3,7 +3,7 @@ import DemoLayout from '../../layouts/DemoLayout.astro'
 import DemoViewer from '../../components/DemoViewer.astro'
 
 import basicCode     from './_scripts/hooks-basic.js?raw'
-import gsapCode      from './_scripts/hooks-gsap.js?raw'
+import staggerCode   from './_scripts/hooks-stagger.js?raw'
 import adaptiveCode  from './_scripts/hooks-adaptive.js?raw'
 import directionCode from './_scripts/hooks-direction.js?raw'
 import cardsCode     from './_scripts/hooks-cards.js?raw'
@@ -35,9 +35,9 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
   </DemoViewer>
 
   <DemoViewer
-    title="Hooks — GSAP content stagger"
-    description="fadeEffect handles the cross-fade; hooks + GSAP stagger the inner elements of each incoming slide."
-    html={`<div id="demo-hooks-gsap">
+    title="Hooks — mugitu content stagger"
+    description="fadeEffect handles the cross-fade; hooks + mugitu stagger the inner elements of each incoming slide."
+    html={`<div id="demo-hooks-stagger">
   <div class="fade-slide" style="background:linear-gradient(135deg,#005345,#14B8A6)">
     <span class="fade-tag">01 / Setup</span>
     <h2 class="fade-title">One import,<br>one line of code.</h2>
@@ -94,9 +94,9 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
   margin: 0;
   line-height: 1.6;
 }`}
-    js={gsapCode}
+    js={staggerCode}
   >
-    <div id="demo-hooks-gsap">
+    <div id="demo-hooks-stagger">
       <div class="fade-slide" style="background:linear-gradient(135deg,#005345,#14B8A6)">
         <span class="fade-tag">01 / Setup</span>
         <h2 class="fade-title">One import,<br>one line of code.</h2>
@@ -126,9 +126,9 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
   </DemoViewer>
 
   <DemoViewer
-    title="Hooks — GSAP content stagger (adaptive height)"
+    title="Hooks — mugitu content stagger (adaptive height)"
     description="El contenedor anima su alto al cambiar de slide, adaptándose al contenido de cada uno."
-    html={`<div id="demo-hooks-gsap-long">
+    html={`<div id="demo-hooks-stagger-long">
   <div class="fade-slide" style="background:linear-gradient(135deg,#005345,#14B8A6)">
     <span class="fade-tag">01 / Setup</span>
     <h2 class="fade-title">One import,<br>one line of code.</h2>
@@ -168,7 +168,7 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
 .fade-sub { font-size:1rem; opacity:.8; max-width:380px; margin:0; line-height:1.6; }`}
     js={adaptiveCode}
   >
-    <div id="demo-hooks-gsap-long">
+    <div id="demo-hooks-stagger-long">
       <div class="fade-slide" style="background:linear-gradient(135deg,#005345,#14B8A6)">
         <span class="fade-tag">01 / Setup</span>
         <h2 class="fade-title">One import,<br>one line of code.</h2>
@@ -289,8 +289,8 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
   </DemoViewer>
 
   <DemoViewer
-    title="Hooks — multi-item with gutter + GSAP"
-    description="slideBy:'page' swaps all 3 cards at once. hooks + GSAP animate each card in from the navigation direction, with a vertical stagger on the inner elements."
+    title="Hooks — multi-item with gutter + mugitu"
+    description="slideBy:'page' swaps all 3 cards at once. hooks + mugitu animate each card in from the navigation direction, with a vertical stagger on the inner elements."
     html={`<div id="demo-hooks-cards">
   <div class="hc">
     <div class="hc__accent" style="background:linear-gradient(135deg,#005345,#14B8A6)"></div>
@@ -485,7 +485,7 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
 
 <style>
 /* Adaptive-height demo */
-#demo-hooks-gsap-long .fade-slide {
+#demo-hooks-stagger-long .fade-slide {
   height: auto;
   padding: 48px 56px;
   justify-content: flex-start;
@@ -581,7 +581,7 @@ import focusCode     from './_scripts/hooks-focus.js?raw'
 
 <script>
 import './_scripts/hooks-basic.js'
-import './_scripts/hooks-gsap.js'
+import './_scripts/hooks-stagger.js'
 import './_scripts/hooks-adaptive.js'
 import './_scripts/hooks-direction.js'
 import './_scripts/hooks-cards.js'

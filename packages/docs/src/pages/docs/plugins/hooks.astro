@@ -3,7 +3,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
 ---
 <DocsLayout title="Hooks Plugin">
   <h1>Hooks</h1>
-  <p class="lead">Lifecycle callbacks that fire at key moments in the slider — slide changes, drag events, resize, and destroy. Use them to drive GSAP animations or any custom side effects without touching slider internals.</p>
+  <p class="lead">Lifecycle callbacks that fire at key moments in the slider — slide changes, drag events, resize, and destroy. Use them to drive <a href="https://mugitu.js.org">mugitu</a> animations or any custom side effects without touching slider internals.</p>
 
   <h2>Import</h2>
   <pre><code>import {"{"} hooks {"}"} from '@andresclua/sliderkit-plugins'</code></pre>
@@ -46,37 +46,37 @@ new Slider('#my-slider', {"{"}
   ],
 {"}"})</code></pre>
 
-  <h2>GSAP fade transition</h2>
-  <p>Use <code>beforeChange</code> and <code>afterChange</code> to cross-fade slides with GSAP while the slider still handles layout and touch:</p>
-  <pre><code>import gsap from 'gsap'
+  <h2>Fade transition with mugitu</h2>
+  <p>Use <code>beforeChange</code> and <code>afterChange</code> to cross-fade slides with mugitu while the slider still handles layout and touch:</p>
+  <pre><code>import {"{"} set, tweenTo {"}"} from 'mugitu'
 import {"{"} Slider {"}"} from '@andresclua/sliderkit'
 import {"{"} hooks {"}"} from '@andresclua/sliderkit-plugins'
 
 new Slider('#my-slider', {"{"}
   items:   1,
   loop:    true,
-  speed:   0,        // let GSAP own the animation
+  speed:   0,        // let mugitu own the animation
   plugins: [
     hooks({"{"}
       beforeChange({"{"} outgoing, incoming {"}"}) {"{"}
-        gsap.set(incoming,  {"{"} autoAlpha: 0 {"}"})
-        gsap.to(outgoing,   {"{"} autoAlpha: 0, duration: 0.35, ease: 'power2.in' {"}"})
-        gsap.to(incoming,   {"{"} autoAlpha: 1, duration: 0.35, ease: 'power2.out', delay: 0.2 {"}"})
+        set(incoming,     {"{"} autoAlpha: 0 {"}"})
+        tweenTo(outgoing, {"{"} autoAlpha: 0, duration: 0.35, easing: 'out3' {"}"})
+        tweenTo(incoming, {"{"} autoAlpha: 1, duration: 0.35, easing: 'out3', delay: 0.2 {"}"})
       {"}"},
     {"}"}),
   ],
 {"}"})</code></pre>
 
-  <h2>GSAP staggered entrance</h2>
+  <h2>Staggered entrance</h2>
   <p>Stagger child elements of each incoming slide using <code>afterChange</code>:</p>
   <pre><code>hooks({"{"}
   afterChange({"{"} slide {"}"}) {"{"}
-    gsap.from(slide.querySelectorAll('.card'), {"{"}
+    tweenFrom(slide.querySelectorAll('.card'), {"{"}
       y:        40,
       autoAlpha: 0,
-      stagger:  0.08,
+      lag:      0.08,
       duration: 0.5,
-      ease:     'back.out(1.4)',
+      easing:   'outBack',
       clearProps: 'all',
     {"}"})
   {"}"},
@@ -86,9 +86,9 @@ new Slider('#my-slider', {"{"}
   <pre><code>hooks({"{"}
   beforeChange({"{"} outgoing, incoming, direction {"}"}) {"{"}
     const sign = direction === 'forward' ? 1 : -1
-    gsap.set(incoming,  {"{"} x: sign * 80, autoAlpha: 0 {"}"})
-    gsap.to(outgoing,   {"{"} x: -sign * 40, autoAlpha: 0, duration: 0.3 {"}"})
-    gsap.to(incoming,   {"{"} x: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out', delay: 0.1 {"}"})
+    set(incoming,     {"{"} x: sign * 80, autoAlpha: 0 {"}"})
+    tweenTo(outgoing, {"{"} x: -sign * 40, autoAlpha: 0, duration: 0.3, easing: 'out3' {"}"})
+    tweenTo(incoming, {"{"} x: 0, autoAlpha: 1, duration: 0.45, easing: 'out4', delay: 0.1 {"}"})
   {"}"},
 {"}"})</code></pre>
 
@@ -96,7 +96,7 @@ new Slider('#my-slider', {"{"}
   <pre><code>hooks({"{"}
   onInit({"{"} slides {"}"}) {"{"}
     // hide all but the first
-    gsap.set(slides.slice(1), {"{"} autoAlpha: 0 {"}"})
+    set(slides.slice(1), {"{"} autoAlpha: 0 {"}"})
   {"}"},
 {"}"})</code></pre>
 
@@ -104,7 +104,7 @@ new Slider('#my-slider', {"{"}
   <ul>
     <li>All callbacks are optional — pass only the ones you need.</li>
     <li>The hooks plugin adds no DOM nodes and no CSS.</li>
-    <li>When <code>speed: 0</code> is set, <code>afterChange</code> fires immediately after <code>beforeChange</code> — let GSAP control timing with its own <code>duration</code>.</li>
+    <li>When <code>speed: 0</code> is set, <code>afterChange</code> fires immediately after <code>beforeChange</code> — let mugitu control timing with its own <code>duration</code> (in seconds).</li>
     <li><code>onDragStart</code> fires for both touch and mouse drag events.</li>
   </ul>
 

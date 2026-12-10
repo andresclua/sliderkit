@@ -173,7 +173,7 @@ slider.on('indexChanged', ({ displayIndex }) => {
             { want: 'Image transitions with shaders', use: 'WebGL package', cfg: 'items: 1, speed: 0, preloadWebGL() first' },
             { want: 'Drag with inertia', use: 'smooth()', cfg: 'touch: false, mouseDrag: false' },
             { want: 'Endless logo strip or ticker', use: 'marquee()', cfg: 'autoWidth: true, loop: true, speed: 0, marquee({ speed })' },
-            { want: 'Run your own code on slide change (GSAP, analytics)', use: 'hooks() or slider.on()', cfg: 'hooks() gives outgoing and incoming slide plus direction; slider.on("indexChanged") for a plain event' },
+            { want: 'Run your own code on slide change (mugitu, analytics)', use: 'hooks() or slider.on()', cfg: 'hooks() gives outgoing and incoming slide plus direction; slider.on("indexChanged") for a plain event' },
           ].map(g => (
             <div class="guide-card">
               <h3>{g.want}</h3>

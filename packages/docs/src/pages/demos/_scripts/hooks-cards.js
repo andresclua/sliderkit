@@ -1,4 +1,4 @@
-import gsap from 'gsap'
+import { tweenFrom, tweenFromTo, set } from 'mugitu'
 import { Slider } from '@andresclua/sliderkit'
 import { arrows, hooks } from '@andresclua/sliderkit-plugins'
 
@@ -21,9 +21,9 @@ new Slider('#demo-hooks-cards', {
         )
         active.forEach((card, i) => {
           const d = i * 0.1
-          gsap.from(card, { x: 48, autoAlpha: 0, duration: 0.45, ease: 'power3.out', delay: d, clearProps: 'all' })
-          gsap.from(card.querySelectorAll('.hc-num, .hc-title, .hc-text, .hc-cta'), {
-            y: 18, autoAlpha: 0, stagger: 0.07, duration: 0.38, ease: 'power2.out', delay: d + 0.1, clearProps: 'all',
+          tweenFrom(card, { x: 48, autoAlpha: 0, duration: 0.45, easing: 'out4', delay: d, clearProps: 'all' })
+          tweenFrom(card.querySelectorAll('.hc-num, .hc-title, .hc-text, .hc-cta'), {
+            y: 18, autoAlpha: 0, lag: 0.07, duration: 0.38, easing: 'out3', delay: d + 0.1, clearProps: 'all',
           })
         })
       },
@@ -31,7 +31,7 @@ new Slider('#demo-hooks-cards', {
         if (!sliderInst) return
         sliderInst.slides.forEach(s => {
           if (s.classList.contains('sliderkit__item--active'))
-            gsap.set(s, { opacity: 0 })
+            set(s, { opacity: 0 })
         })
       },
       afterChange({ slide, direction }) {
@@ -41,19 +41,18 @@ new Slider('#demo-hooks-cards', {
 
         sliderInst.slides.forEach(s => {
           if (!s.classList.contains('sliderkit__item--active'))
-            gsap.set(s, { clearProps: 'opacity' })
+            s.style.removeProperty('opacity')
         })
 
         const animateCards = (cards) => {
           cards.forEach((card, i) => {
             const d = i * 0.1
-            gsap.fromTo(card,
-              { opacity: 0, x: sign * 48 },
-              { opacity: 1, x: 0, duration: 0.45, ease: 'power3.out', delay: d, clearProps: 'all' }
-            )
-            gsap.from(card.querySelectorAll('.hc-num, .hc-title, .hc-text, .hc-cta'), {
-              y: sign * 18, autoAlpha: 0, stagger: 0.07, duration: 0.38,
-              ease: 'power2.out', delay: d + 0.1, clearProps: 'all',
+            tweenFromTo(card, {
+              opacity: [0, 1], x: [sign * 48, 0], duration: 0.45, easing: 'out4', delay: d, clearProps: 'all',
+            })
+            tweenFrom(card.querySelectorAll('.hc-num, .hc-title, .hc-text, .hc-cta'), {
+              y: sign * 18, autoAlpha: 0, lag: 0.07, duration: 0.38,
+              easing: 'out3', delay: d + 0.1, clearProps: 'all',
             })
           })
         }

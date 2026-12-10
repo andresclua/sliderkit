@@ -230,8 +230,8 @@ export const DEMOS: DemoEntry[] = [
     slug: 'hooks',
     label: 'Hooks',
     title: 'Hooks — lifecycle callbacks',
-    description: 'Drive GSAP animations from slider lifecycle events: onInit, beforeChange, afterChange, onDragStart, onDragEnd, onResize, beforeDestroy.',
-    tags: ['plugin', 'hooks', 'gsap', 'animation', 'lifecycle'],
+    description: 'Drive mugitu animations from slider lifecycle events: onInit, beforeChange, afterChange, onDragStart, onDragEnd, onResize, beforeDestroy.',
+    tags: ['plugin', 'hooks', 'mugitu', 'animation', 'lifecycle'],
     group: 'events',
   },
   {

@@ -137,7 +137,7 @@ a11y({
 ```
 
 ### `hooks()`
-Lifecycle callbacks for custom animations (GSAP and friends).
+Lifecycle callbacks for custom animations (mugitu and friends).
 
 ```typescript
 hooks({

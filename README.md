@@ -175,7 +175,7 @@ new Slider('#my-slider', {
 | `marquee()` | `speed` (60 px/s), `direction: 'left' \| 'right'`, `pauseOnHover` (`true`), `hoverSpeed`, `pauseOnFocus` (`true`), `draggable` (`false`), `scrollBoost` | Endless strip that never stops, like the old `<marquee>`. Works with `autoWidth: true` for slides of different widths. Use with `touch: false, mouseDrag: false`. |
 | `keyboard()` | `focusable` (default `true`) | ←/→ (↑/↓ if vertical) when the slider has focus. |
 | `a11y()` | `containerLabel`, `slideLabel` | Carousel roles/labels, and `tabindex="-1"` on focusable elements inside inactive slides. |
-| `hooks()` | see below | Convenience callbacks, handy for GSAP. |
+| `hooks()` | see below | Convenience callbacks, handy for mugitu. |
 
 ```typescript
 hooks({
@@ -319,19 +319,19 @@ Options: `effect` (`'displacement' | 'rgb-shift' | 'radial' | 'custom'`), `asset
 
 ---
 
-## GSAP Integration
+## Animating with mugitu
 
-SliderKit events wire directly into GSAP — no adapter needed:
+SliderKit events wire directly into [mugitu](https://mugitu.js.org), no adapter needed:
 
 ```typescript
 import { Slider } from '@andresclua/sliderkit'
-import { gsap } from 'gsap'
+import { tweenFrom } from 'mugitu'
 
 const slider = new Slider('#my-slider', { loop: true })
 
 slider.on('indexChanged', ({ displayIndex }) => {
   const slide = slider.getInfo().slideItems[displayIndex - 1]
-  gsap.fromTo(slide, { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4 })
+  tweenFrom(slide, { x: 40, opacity: 0, duration: 0.4, easing: 'out3' })
 })
 ```
 

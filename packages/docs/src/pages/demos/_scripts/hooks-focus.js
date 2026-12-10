@@ -1,20 +1,20 @@
-import gsap from 'gsap'
+import { tweenTo } from 'mugitu'
 import { Slider } from '@andresclua/sliderkit'
 import { arrows, hooks } from '@andresclua/sliderkit-plugins'
 
-const ORIG = '.sliderkit__item:not(.sliderkit__item--clone)'
+// Dim every card, then bring the centre one forward. Loop clones are copies of the
+// same slide, so the centre slide and all its clones get the focus together.
+function applyFocus(slider) {
+  const { slideItems, index, cloneCount, slideCount } = slider.getInfo()
+  const items  = [...slideItems]
+  const center = (index + 1 - cloneCount + slideCount) % slideCount
+  const isCenter = (_, j) => (j - cloneCount + slideCount * 2) % slideCount === center
 
-function applyFocus(track) {
-  track.querySelectorAll(ORIG).forEach(s =>
-    gsap.to(s, { opacity: 0.5, scale: 0.92, duration: 0.35, ease: 'power2.out', overwrite: true })
-  )
-  track.querySelectorAll('.sliderkit__item--clone').forEach(s =>
-    gsap.set(s, { opacity: 0.5, scale: 0.92 })
-  )
-  const active = [...track.querySelectorAll('.sliderkit__item--active')]
-  if (active[1])
-    gsap.to(active[1], { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out', overwrite: true })
+  tweenTo(items.filter((s, j) => !isCenter(s, j)), { opacity: 0.5, scale: 0.92, duration: 0.35, easing: 'out3' })
+  tweenTo(items.filter(isCenter), { opacity: 1, scale: 1, duration: 0.35, easing: 'out3' })
 }
+
+let sliderInst = null
 
 new Slider('#demo-hooks-focus', {
   items: 3,
@@ -25,10 +25,8 @@ new Slider('#demo-hooks-focus', {
   plugins: [
     arrows(),
     hooks({
-      onInit({ slider }) { applyFocus(slider.container) },
-      afterChange({ slide }) {
-        requestAnimationFrame(() => applyFocus(slide.parentElement))
-      },
+      onInit({ slider }) { sliderInst = slider; applyFocus(slider) },
+      afterChange() { if (sliderInst) requestAnimationFrame(() => applyFocus(sliderInst)) },
     }),
   ],
 })

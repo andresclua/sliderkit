@@ -45,7 +45,7 @@ new Slider('#my-slider', { items: 1, plugins: [fadeEffect({ duration: 600, easin
 | `crossFade` | `true` | `true`: the others fade out. `false`: they stay visible underneath |
 | `duration` | slider `speed` | ms |
 | `easing` | `'ease'` | CSS easing |
-| `adaptiveHeight` | `false` | Set `true` only if you animate the container height yourself (e.g. with GSAP) |
+| `adaptiveHeight` | `false` | Set `true` only if you animate the container height yourself (e.g. with mugitu) |
 
 ### `flipEffect(options?)`
 Y-axis card flip, direction-aware.

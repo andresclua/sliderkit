@@ -1,6 +1,6 @@
 # SliderKit recipes
 
-Contents: responsive cards · thumbnails gallery · fade hero with autoplay · GSAP text on slide change · smooth drag with skew · custom visuals with onUpdate · WebGL image slider · React · Tiny Slider migration
+Contents: responsive cards · thumbnails gallery · fade hero with autoplay · mugitu text on slide change · smooth drag with skew · custom visuals with onUpdate · WebGL image slider · React · Tiny Slider migration
 
 All snippets assume the structural CSS from SKILL.md is already on the page.
 
@@ -61,20 +61,20 @@ new Slider('#hero', {
 
 Autoplay pauses on hover and focus by default. Keep `a11y()` and `keyboard()` in anything user-facing: they supply labels and arrow-key control.
 
-## Animate text with GSAP when the slide changes
+## Animate text with mugitu when the slide changes
 
 `beforeChange` fires with the incoming slide, which is the right moment to start an entrance animation. Pair it with `delay` so it begins as the fade does.
 
 ```ts
-import gsap from 'gsap'
+import { tweenFrom } from 'mugitu'
 import { hooks } from '@andresclua/sliderkit-plugins'
 
 hooks({
   onInit({ slides }) {
-    gsap.from(slides[0].querySelectorAll('.title, .sub'), { y: 28, autoAlpha: 0, stagger: 0.1, clearProps: 'all' })
+    tweenFrom(slides[0].querySelectorAll('.title, .sub'), { y: 28, autoAlpha: 0, lag: 0.1, easing: 'out3', clearProps: 'all' })
   },
   beforeChange({ incoming }) {
-    gsap.from(incoming.querySelectorAll('.title, .sub'), { y: 28, autoAlpha: 0, stagger: 0.1, delay: 0.25, clearProps: 'all' })
+    tweenFrom(incoming.querySelectorAll('.title, .sub'), { y: 28, autoAlpha: 0, lag: 0.1, delay: 0.25, easing: 'out3', clearProps: 'all' })
   },
 })
 ```
