@@ -31,12 +31,13 @@ describe('smooth', () => {
 
   it('eases toward the target instead of jumping', () => {
     const { s, sm, el } = make()
+    const base = s.getInfo().index * 100      // start sits after the leading loop clones
     s.next()
     sm.tick(0)
-    expect(tx(el)).toBeCloseTo(-110)          // base 100 + 10% of the first slide
+    expect(tx(el)).toBeCloseTo(-(base + 10))  // 10% of the way to the next slide
     expect(sm.velocity).toBeGreaterThan(0)    // moving forward
     for (let t = 16; t < 3000; t += 16) sm.tick(t)
-    expect(tx(el)).toBeCloseTo(-200)          // settled exactly on slide 1
+    expect(tx(el)).toBeCloseTo(-(base + 100)) // settled exactly on the next slide
     expect(sm.velocity).toBe(0)
     s.destroy()
   })
